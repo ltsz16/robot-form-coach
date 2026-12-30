@@ -57,8 +57,14 @@ class PoseFrame:
     height: int
     t: float
 
+    def in_frame(self, i: int, margin: float = 0.02) -> bool:
+        """False when the model placed the joint outside the picture (i.e. guessed it)."""
+        x, y = self.xy[i]
+        mx, my = margin * self.width, margin * self.height
+        return -mx <= x <= self.width + mx and -my <= y <= self.height + my
+
     def visible(self, *indices: int, thr: float = 0.5) -> bool:
-        return all(self.vis[i] >= thr for i in indices)
+        return all(self.vis[i] >= thr and self.in_frame(i) for i in indices)
 
     def p(self, i: int) -> np.ndarray:
         return self.xy[i]

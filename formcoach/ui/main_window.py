@@ -294,7 +294,8 @@ class MainWindow(QMainWindow):
         if not fresh:
             return
 
-        state = self.coach.update(poses["side"], poses["front"], now)
+        in_use = tuple(v for v, w in self.workers.items() if w is not None)
+        state = self.coach.update(poses["side"], poses["front"], now, views=in_use)
         pulse = 0.5 + 0.5 * math.sin(now * 2 * math.pi * 3.0) if state.flashing else 0.0
         for view, frame in frames.items():
             canvas = frame.copy()
@@ -317,10 +318,12 @@ class MainWindow(QMainWindow):
                 self._set_banner(text, "error_a" if pulse > 0.5 else "error_b")
             else:
                 self._set_banner(text, "warn" if sev == Severity.WARNING else "ok")
-        elif poses["side"] is None and poses["front"] is None:
-            self._set_banner("Step into view of the cameras", "idle")
+        elif any(self.workers[v].error for v in in_use):
+            self._set_banner("A camera stopped working — see its panel for details", "warn")
+        elif any(self.workers[v].latest()[1] is None for v in in_use):
+            self._set_banner("Starting cameras…", "idle")
         else:
-            self._set_banner("Good form — keep going", "ok")
+            self._set_banner(state.headline, "ok" if state.praise else "idle")
 
         for issue in state.announce:
             if issue.severity >= Severity.WARNING:

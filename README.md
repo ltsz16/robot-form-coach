@@ -45,6 +45,10 @@ wrong way round, press **Swap cameras**.
 | Dumbbell curl | elbow drift, body swing, short range of motion | elbows flaring, shrugging, side lean |
 
 Red = error (screen flashes). Amber = cue. Faulty joints turn red on the overlay.
+Green = good form, shown only while you are lifting and the joints it needs are in view.
+Before that the banner says what is out of the picture, or that you're ready to start.
+Checks begin once the side camera has seen you in the start position (standing tall, or
+arms locked out on bench), so get set after pressing Start rather than before.
 The dashed vertical line in the side view is the mid-foot plumb line.
 
 ## Layout

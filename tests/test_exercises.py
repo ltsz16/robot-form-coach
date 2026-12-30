@@ -16,10 +16,11 @@ def run(key, side_fn=None, front_fn=None, reps=3, profile=None):
     """Drive a Coach with synthetic poses. Returns (rep count, {code: severity} ever shown)."""
     coach, seen, t = Coach(key), {}, 0.0
     profile = profile or ramp(30, 30)
+    views = tuple(v for v, fn in (("side", side_fn), ("front", front_fn)) if fn)
     for _ in range(reps):
         for s in profile:
             t += DT
-            state = coach.update(side_fn(t, s) if side_fn else None, front_fn(t, s) if front_fn else None, t)
+            state = coach.update(side_fn(t, s) if side_fn else None, front_fn(t, s) if front_fn else None, t, views)
             seen.update({i.code: i.severity for i in state.active})
     return state.analysis.reps, seen
 
