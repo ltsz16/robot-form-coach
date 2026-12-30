@@ -74,6 +74,10 @@ in `exercises/__init__.py`.
 - Plates, racks and the bench can hide joints; tracking a lying lifter (bench) is the
   least reliable case. The app skips a check rather than guess when a joint isn't visible.
 - Bar position is inferred from the wrists.
+- Deadlift reps count only if the hands get down to about knee level and the arms stay
+  straight on the way up. Standing up empty-handed with straight, hanging arms looks the
+  same to the cameras as a pull and still counts. If plates hide your hands, the rep is
+  counted. Rack or block pulls from above the knee need a higher `Deadlift.GRIP_HEIGHT`.
 - Thresholds are sensible starting points from coaching norms, not calibrated to your
   build or style (e.g. low-bar squatters lean more). Expect to tune them.
 - This is a training aid, not a substitute for a qualified coach or medical advice.

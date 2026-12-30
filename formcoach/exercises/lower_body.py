@@ -82,6 +82,10 @@ class LowerBodyLift(ExerciseAnalyzer):
     def side_rules(self, m: SideMetrics, a: Analysis) -> None:
         """Exercise-specific side-view checks."""
 
+    def is_real_rep(self, event: RepEvent) -> bool:
+        """Last check before a deep-enough excursion is counted."""
+        return True
+
     def on_counted_rep(self, event: RepEvent, a: Analysis) -> None:
         """Exercise-specific end-of-rep cues."""
 
@@ -90,7 +94,7 @@ class LowerBodyLift(ExerciseAnalyzer):
 
     # ------------------------------------------------------------------ shared rules
     def _on_rep(self, event: RepEvent, a: Analysis) -> None:
-        if event.min_value <= self.count_thr:
+        if event.min_value <= self.count_thr and self.is_real_rep(event):
             self.count += 1
             self.on_counted_rep(event, a)
 
