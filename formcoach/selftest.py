@@ -32,7 +32,7 @@ def run(report: Path, timeout: float = 120.0) -> int:
         code = 0
     except Exception:
         text, code = "FAIL\n" + traceback.format_exc(), 1
-    report.write_text(text, encoding="utf-8")
+    report.write_text(text + "\n", encoding="utf-8")
     return code
 
 
