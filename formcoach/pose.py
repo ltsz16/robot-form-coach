@@ -6,6 +6,7 @@ uses the Tasks API, which needs a `.task` model file. It is downloaded once on f
 from __future__ import annotations
 
 import os
+import sys
 import threading
 import urllib.request
 from pathlib import Path
@@ -33,7 +34,11 @@ def ensure_model(variant: str = "full") -> Path:
     """Return the local path of the pose model, downloading it if necessary."""
     if variant not in MODEL_VARIANTS:
         raise ValueError(f"model must be one of {MODEL_VARIANTS}")
-    path = model_dir() / f"pose_landmarker_{variant}.task"
+    name = f"pose_landmarker_{variant}.task"
+    bundled = Path(getattr(sys, "_MEIPASS", "")) / "models" / name   # inside the installed app
+    if hasattr(sys, "_MEIPASS") and bundled.exists():
+        return bundled
+    path = model_dir() / name
     with _download_lock:
         if path.exists() and path.stat().st_size > 100_000:
             return path
