@@ -6,7 +6,27 @@ correction when your form breaks down. Reps are counted on screen (not saved).
 
 Phase 1 lifts: **deadlift, trap bar deadlift, squat, bench press, dumbbell curl**.
 
-## Install and run
+## Download
+
+Get the newest version from the [Releases page](https://github.com/ltsz16/robot-form-coach/releases/latest).
+Python isn't needed.
+
+| System | File | Install |
+|---|---|---|
+| Windows 10/11 (64-bit) | `FormCoach-Windows-Setup.exe` | Run it. No administrator rights needed. |
+| Mac (Apple silicon) | `FormCoach-macOS.dmg` | Open it and drag FormCoach to Applications. |
+| Linux (64-bit) | `FormCoach-Linux.tar.gz` | Extract it and run `FormCoach/FormCoach`. |
+
+The app isn't code-signed, so the first launch shows a warning:
+
+- **Windows:** choose **More info**, then **Run anyway**.
+- **Mac:** try to open it once, then go to **System Settings > Privacy & Security** and
+  choose **Open Anyway**. Allow camera access when asked, then restart the app.
+
+To update, install the new version over the old one. Settings and the app's log are in
+`.formcoach` in your home folder.
+
+## Run from source
 
 Python 3.10–3.12 recommended (check that MediaPipe publishes a wheel for your version).
 
@@ -17,7 +37,8 @@ pip install -r requirements.txt
 python run.py
 ```
 
-The pose model (~10 MB) downloads once to `~/.formcoach/models` on first Start.
+The pose model (~10 MB) downloads once to `~/.formcoach/models` on first Start. The
+installed app already includes it; the lite and heavy models are downloaded when chosen.
 
 Options: `python run.py --side 0 --front 1 --model lite|full|heavy --fullscreen`.
 `--side` / `--front` also accept a video file path, which is handy for testing rules
@@ -69,6 +90,15 @@ tests/           synthetic stick-figure reps for every rule:  pytest
 **Tuning:** every threshold is a named class constant (e.g. `Squat.MAX_LEAN`,
 `Deadlift.BAR_DRIFT`). **Adding a lift:** subclass `ExerciseAnalyzer` and register it
 in `exercises/__init__.py`.
+
+## Publishing a new version
+
+1. On GitHub, open **Actions > Build app > Run workflow**, on `main`.
+2. Type the version number, such as `0.2.0`, and run it.
+
+GitHub runs the tests, builds all three downloads, starts each packaged app to check it
+works, and only then publishes the release. Every pull request is built the same way without
+publishing; its files are under **Artifacts** on the run's page.
 
 ## Limitations
 
