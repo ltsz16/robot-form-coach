@@ -5,6 +5,7 @@ import pytest
 from formcoach.coach import Coach
 from formcoach.feedback import Severity
 from formcoach.geometry import angle_at, lean_from_vertical
+from formcoach.landmarks import LEFT
 from formcoach.reps import RepCounter
 from synthetic import bench_side_pose, front_pose, ramp, side_pose
 
@@ -15,10 +16,11 @@ def run(key, side_fn=None, front_fn=None, reps=3, profile=None):
     """Drive a Coach with synthetic poses. Returns (rep count, {code: severity} ever shown)."""
     coach, seen, t = Coach(key), {}, 0.0
     profile = profile or ramp(30, 30)
+    views = tuple(v for v, fn in (("side", side_fn), ("front", front_fn)) if fn)
     for _ in range(reps):
         for s in profile:
             t += DT
-            state = coach.update(side_fn(t, s) if side_fn else None, front_fn(t, s) if front_fn else None, t)
+            state = coach.update(side_fn(t, s) if side_fn else None, front_fn(t, s) if front_fn else None, t, views)
             seen.update({i.code: i.severity for i in state.active})
     return state.analysis.reps, seen
 
@@ -110,6 +112,49 @@ def test_deadlift_faults(key):
 def test_conventional_deadlift_squatted_start():
     _, seen = run("deadlift", lambda t, s: side_pose(t, shin=5 + 25 * s, thigh=92 * s, lean=3 + 42 * s))
     assert seen.get("hips_low") == Severity.WARNING
+
+
+BOTH = pytest.mark.parametrize("key", ["deadlift", "trap_bar_deadlift"])
+
+
+@BOTH
+def test_deadlift_ignores_bend_with_hands_high(key):
+    n, _ = run(key, lambda t, s: hinge(t, s, elbow_flex=70))
+    assert n == 0
+
+
+@BOTH
+def test_deadlift_ignores_standing_up_after_setting_bar_down(key):
+    """Two real reps, then lower the bar and stand up bringing the hands to the hips."""
+    coach, t, half = Coach(key), 0.0, 36
+    for rep in range(3):
+        for k, s in enumerate(ramp(30, 30)):
+            t += DT
+            letting_go = rep == 2 and k > half + 6
+            state = coach.update(hinge(t, s, elbow_flex=80 * (1 - s) if letting_go else 0), None, t)
+    assert state.analysis.reps == 2
+
+
+@BOTH
+def test_deadlift_counts_after_fidgeting_with_grip(key):
+    """Bent arms while setting up at the floor must not cost the rep."""
+    coach, t = Coach(key), 0.0
+    frames = ([(s, 0) for s in np.linspace(0, 1, 30)] + [(1.0, 50)] * 90
+              + [(s, 0) for s in np.linspace(1, 0, 30)] + [(0.0, 0)] * 6)
+    for s, flex in [(0.0, 0)] * 6 + frames:
+        t += DT
+        state = coach.update(hinge(t, s, elbow_flex=flex), None, t)
+    assert state.analysis.reps == 1
+
+
+@BOTH
+def test_deadlift_counts_when_plates_hide_hands(key):
+    def hidden(t, s):
+        pose = hinge(t, s, elbow_flex=70)      # would be rejected if it were visible
+        pose.vis[LEFT["wrist"]] = 0.1
+        return pose
+    n, _ = run(key, hidden)
+    assert n == 3
 
 
 # ----------------------------------------------------------------- bench

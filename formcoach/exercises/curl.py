@@ -17,6 +17,8 @@ class DumbbellCurl(ExerciseAnalyzer):
             "Full range: arm straight at the bottom, squeeze at the top", "Shoulders down, wrists neutral")
     camera_tip = "Stand side-on to the side camera with the working arm nearest it; face the front camera."
     phase_names = {"top": "Arms extended", "down": "Curling up", "up": "Lowering"}
+    side_needs = ("shoulder", "elbow", "wrist", "hip")
+    front_needs = ("shoulder", "elbow", "wrist", "hip")
 
     TOP_THR, LEAVE_THR, COUNT_THR = 140.0, 120.0, 95.0
     FULL_FLEX = 60.0         # elbow angle expected at the top of the curl

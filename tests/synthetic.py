@@ -7,7 +7,7 @@ import numpy as np
 
 from formcoach.landmarks import LEFT, RIGHT, NOSE, NUM_LANDMARKS, PoseFrame
 
-W, H, GROUND = 1280, 720, 660.0
+W, H, GROUND = 1280, 820, 760.0   # tall enough for raised hands to stay in the picture
 SHIN, THIGH, TORSO, UPPER_ARM, FOREARM, NECK = 190.0, 200.0, 240.0, 130.0, 120.0, 70.0
 
 

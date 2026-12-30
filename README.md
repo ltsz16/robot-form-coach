@@ -45,6 +45,10 @@ wrong way round, press **Swap cameras**.
 | Dumbbell curl | elbow drift, body swing, short range of motion | elbows flaring, shrugging, side lean |
 
 Red = error (screen flashes). Amber = cue. Faulty joints turn red on the overlay.
+Green = good form, shown only while you are lifting and the joints it needs are in view.
+Before that the banner says what is out of the picture, or that you're ready to start.
+Checks begin once the side camera has seen you in the start position (standing tall, or
+arms locked out on bench), so get set after pressing Start rather than before.
 The dashed vertical line in the side view is the mid-foot plumb line.
 
 ## Layout
@@ -74,6 +78,10 @@ in `exercises/__init__.py`.
 - Plates, racks and the bench can hide joints; tracking a lying lifter (bench) is the
   least reliable case. The app skips a check rather than guess when a joint isn't visible.
 - Bar position is inferred from the wrists.
+- Deadlift reps count only if the hands get down to about knee level and the arms stay
+  straight on the way up. Standing up empty-handed with straight, hanging arms looks the
+  same to the cameras as a pull and still counts. If plates hide your hands, the rep is
+  counted. Rack or block pulls from above the knee need a higher `Deadlift.GRIP_HEIGHT`.
 - Thresholds are sensible starting points from coaching norms, not calibrated to your
   build or style (e.g. low-bar squatters lean more). Expect to tune them.
 - This is a training aid, not a substitute for a qualified coach or medical advice.

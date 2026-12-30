@@ -204,6 +204,28 @@ def compute_front(pose: Optional[PoseFrame]) -> Optional[FrontMetrics]:
     return f
 
 
+BODY_PARTS = {"shoulder": "shoulders", "elbow": "elbows", "wrist": "hands", "hip": "hips",
+              "knee": "knees", "ankle": "feet", "heel": "feet", "toe": "feet"}
+
+
+def framing_problem(pose: Optional[PoseFrame], view: str, needs: tuple, sides: tuple) -> str:
+    """Why this camera can't judge the lift yet, or '' when everything it needs is in view."""
+    cam = f"{view.title()} camera"
+    if pose is None:
+        return f"{cam} can't see you — step into view"
+
+    def parts(bad) -> str:
+        names = list(dict.fromkeys(BODY_PARTS[n] for n in needs if any(bad(n, s) for s in sides)))
+        return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+    cut = parts(lambda n, s: not pose.in_frame(s[n]))
+    if cut:
+        return f"{cam}: your {cut} are out of the picture — move back or adjust the camera"
+    # Heels and toes are left out here: plates routinely hide them in a deadlift.
+    hidden = parts(lambda n, s: n not in ("heel", "toe") and pose.vis[s[n]] < VIS)
+    return f"{cam} can't see your {hidden} clearly" if hidden else ""
+
+
 def pt(p) -> tuple:
     return (float(p[0]), float(p[1]))
 
@@ -215,6 +237,9 @@ class ExerciseAnalyzer:
     cues: tuple = ()          # coaching points shown in the sidebar
     camera_tip = ""           # how to place the cameras for this lift
     phase_names = {"top": "Top", "down": "Lowering", "up": "Lifting"}
+    # joints that must be in the picture before the app may say anything about form
+    side_needs = ("shoulder", "hip", "knee", "ankle", "heel", "toe")
+    front_needs = ("shoulder", "hip", "knee", "ankle")
 
     def __init__(self):
         self.reset()
@@ -224,6 +249,17 @@ class ExerciseAnalyzer:
 
     def update(self, side: Optional[PoseFrame], front: Optional[PoseFrame], t: float) -> Analysis:
         raise NotImplementedError
+
+    @property
+    def in_rep(self) -> bool:
+        """True once the lifter has left the start position."""
+        return self.reps.seen_top and not self.reps.in_top
+
+    def framing(self, side: Optional[PoseFrame], front: Optional[PoseFrame]) -> dict:
+        """{view: problem text} for both cameras; '' means that view is good to go."""
+        near = LEFT if self.sel.side != "right" else RIGHT
+        return {"side": framing_problem(side, "side", self.side_needs, (near,)),
+                "front": framing_problem(front, "front", self.front_needs, (LEFT, RIGHT))}
 
     # convenience constructors
     @staticmethod

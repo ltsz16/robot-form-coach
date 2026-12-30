@@ -24,6 +24,8 @@ class BenchPress(ExerciseAnalyzer):
     camera_tip = ("Side camera at bench height, square to the bench. Front camera at the foot of the "
                   "bench, raised so both arms are visible.")
     phase_names = {"top": "Lockout", "down": "Lowering", "up": "Pressing"}
+    side_needs = ("shoulder", "elbow", "wrist", "hip")
+    front_needs = ("shoulder", "elbow", "wrist")
 
     TOP_THR, LEAVE_THR, COUNT_THR = 155.0, 135.0, 115.0
     FULL_DEPTH = 95.0        # elbow angle expected at the chest
